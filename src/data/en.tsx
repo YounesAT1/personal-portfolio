@@ -234,6 +234,12 @@ export const EN_DATA = {
       url: "https://www.linkedin.com/learning/certificates/bf3394d400542f704bfd934354b340dbb7ab224fea40e0faac8af9fde2237f93",
     },
     {
+      title: "Claude Code 101",
+      issuer: "Anthropic",
+      logoUrl: "/anthropic.png",
+      url: "https://verify.skilljar.com/c/aypx6cdd7tug",
+    },
+    {
       title: "Atlassian Agile Project Management Professional Certificate",
       issuer: "Atlassian",
       logoUrl: "/atlassian.png",

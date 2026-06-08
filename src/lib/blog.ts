@@ -21,9 +21,7 @@ export function getPostSlug(post: Post) {
 }
 
 export function getPostLanguage(post: Post): BlogLanguage {
-  return normalizeContentPath(post._meta.path).startsWith(
-    FRENCH_CONTENT_PREFIX,
-  )
+  return normalizeContentPath(post._meta.path).startsWith(FRENCH_CONTENT_PREFIX)
     ? "fr"
     : "en";
 }
@@ -32,11 +30,14 @@ export function getActivePost(
   group: LocalizedPostGroup,
   language: BlogLanguage,
 ) {
-  return language === "fr" ? group.fr ?? group.en : group.en;
+  return language === "fr" ? (group.fr ?? group.en) : group.en;
 }
 
 export function getLocalizedPostGroups(posts: Post[]) {
-  const groups = new Map<string, Partial<LocalizedPostGroup> & { slug: string }>();
+  const groups = new Map<
+    string,
+    Partial<LocalizedPostGroup> & { slug: string }
+  >();
 
   for (const post of posts) {
     const slug = getPostSlug(post);
