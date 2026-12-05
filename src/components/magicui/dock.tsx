@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { motion, type MotionValue, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, type MotionValue, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { createContext, useContext, useRef, type ReactNode } from "react";
 
 interface DockProps {
@@ -18,7 +18,7 @@ interface DockIconProps {
 
 const DEFAULT_MAGNIFICATION = 60;
 const DEFAULT_DISTANCE = 100;
-const BASE_SIZE = 40;
+const BASE_SIZE = 44;
 const BASE_ICON_SIZE = 20;
 const ICON_SIZE_RATIO = 0.5;
 const SPRING = { mass: 0.1, stiffness: 150, damping: 12 };
@@ -33,12 +33,17 @@ const DockContext = createContext<DockContextValue | null>(null);
 
 const Dock = ({ className, children, magnification = DEFAULT_MAGNIFICATION, distance = DEFAULT_DISTANCE }: DockProps) => {
   const mouseX = useMotionValue(Infinity);
+  const reduceMotion = useReducedMotion();
 
   return (
     <DockContext.Provider value={{ mouseX, magnification, distance }}>
       <motion.div
-        onMouseMove={(e) => mouseX.set(e.pageX)}
-        onMouseLeave={() => mouseX.set(Infinity)}
+        onPointerMove={(e) => {
+          if (e.pointerType === "mouse" && !reduceMotion && window.matchMedia("(min-width: 640px)").matches) {
+            mouseX.set(e.clientX);
+          }
+        }}
+        onPointerLeave={() => mouseX.set(Infinity)}
         className={cn("mx-auto w-max h-full flex items-end justify-center overflow-visible rounded-full border", className)}
       >
         {children}

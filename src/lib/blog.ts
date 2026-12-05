@@ -2,10 +2,12 @@ import type { Post } from "content-collections";
 
 export type BlogLanguage = "en" | "fr";
 
-export type LocalizedPostGroup = {
+type PostPreview = Pick<Post, "title" | "publishedAt">;
+
+export type LocalizedPostGroup<T extends PostPreview = Post> = {
   slug: string;
-  en: Post;
-  fr?: Post;
+  en: T;
+  fr?: T;
 };
 
 const FRENCH_CONTENT_PREFIX = "fr/";
@@ -26,8 +28,8 @@ export function getPostLanguage(post: Post): BlogLanguage {
     : "en";
 }
 
-export function getActivePost(
-  group: LocalizedPostGroup,
+export function getActivePost<T extends PostPreview>(
+  group: LocalizedPostGroup<T>,
   language: BlogLanguage,
 ) {
   return language === "fr" ? (group.fr ?? group.en) : group.en;
@@ -53,22 +55,36 @@ export function getLocalizedPostGroups(posts: Post[]) {
   );
 }
 
-export function sortLocalizedPostGroups(
-  groups: LocalizedPostGroup[],
+export function sortLocalizedPostGroups<T extends PostPreview>(
+  groups: LocalizedPostGroup<T>[],
   language: BlogLanguage,
 ) {
   return [...groups].sort((a, b) => {
     const aPost = getActivePost(a, language);
     const bPost = getActivePost(b, language);
 
-    if (new Date(aPost.publishedAt) > new Date(bPost.publishedAt)) {
-      return -1;
-    }
-
-    return 1;
+    return Date.parse(bPost.publishedAt) - Date.parse(aPost.publishedAt);
   });
 }
 
 export function getLocalizedPostGroup(slug: string, posts: Post[]) {
   return getLocalizedPostGroups(posts).find((group) => group.slug === slug);
+}
+
+export const BLOG_PAGE_SIZE = 10;
+
+export function getPostPreviews(groups: LocalizedPostGroup[]) {
+  const preview = ({ title, publishedAt }: Post): PostPreview => ({ title, publishedAt });
+
+  return groups.map(({ slug, en, fr }) => ({
+    slug,
+    en: preview(en),
+    fr: fr && preview(fr),
+  }));
+}
+
+export function getPostModifiedDate(post: Post) {
+  return post.updatedAt && Date.parse(post.updatedAt) >= Date.parse(post.publishedAt)
+    ? post.updatedAt
+    : post.publishedAt;
 }

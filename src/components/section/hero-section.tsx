@@ -1,53 +1,45 @@
 "use client";
-import BlurFade from "@/components/magicui/blur-fade";
-import BlurFadeText from "@/components/magicui/blur-fade-text";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Highlighter } from "@/components/ui/highlighter";
-import { useLanguage } from "@/context/language-context";
 
-const BLUR_FADE_DELAY = 0.04;
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/context/language-context";
+import { DATA } from "@/data/me";
+import Image from "next/image";
 
 export default function HeroSection() {
-  const { data: DATA, language } = useLanguage();
-
-  const salutation = language === "en" ? "Hi, I'm" : "Salut, je suis";
-  const role =
-    language === "en"
-      ? "Full Stack Developer (Next.js/React.js - Java)"
-      : "Développeur Full Stack (Next.js/React.js - Java)";
+  const { data, language } = useLanguage();
+  const english = language === "en";
 
   return (
-    <section id="hero">
-      <div className="mx-auto w-full max-w-3xl space-y-8">
-        <div className="gap-2 gap-y-6 flex flex-col md:flex-row justify-between">
-          <div className="gap-2 flex flex-col order-2 md:order-1">
-            <div className="flex items-center gap-4">
-              <BlurFadeText
-                delay={BLUR_FADE_DELAY}
-                className="text-3xl font-semibold tracking-tighter sm:text-3xl lg:text-3xl"
-                yOffset={8}
-                text={`${salutation} ${DATA.name.split(" ")[1]}`}
-              />
-              <Highlighter action="underline" color="#87CEFA">
-                <p className="text-sm font-semibold text-blue-950 dark:text-blue-100">
-                  {role}
-                </p>
-              </Highlighter>
-            </div>
-            <BlurFadeText
-              className="text-muted-foreground max-w-150 md:text-lg lg:text-xl"
-              delay={BLUR_FADE_DELAY}
-              text={DATA.description}
-            />
-          </div>
-          <BlurFade delay={BLUR_FADE_DELAY} className="order-1 md:order-2">
-            <Avatar className="size-24 md:size-32 border rounded-full sh">
-              <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />
-              <AvatarFallback>{DATA.initials}</AvatarFallback>
-            </Avatar>
-          </BlurFade>
+    <section id="hero" className="mx-auto flex w-full max-w-3xl flex-col items-start gap-6 sm:flex-row sm:justify-between">
+      <div className="order-2 flex min-w-0 flex-col items-start gap-3 sm:order-1">
+        <p className="text-sm font-medium text-muted-foreground">{data.location}</p>
+        <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+          {DATA.name}
+        </h1>
+        <p className="text-lg font-medium">
+          {english ? "Full-Stack R&D Developer" : "Développeur Full Stack R&D"}
+        </p>
+        <p className="max-w-xl text-pretty leading-relaxed text-muted-foreground">
+          {data.description}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button asChild size="lg">
+            <a href="#projects">{english ? "View projects" : "Voir les projets"}</a>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <a href="#contact">{english ? "Get in touch" : "Me contacter"}</a>
+          </Button>
         </div>
       </div>
+      <Image
+        src={DATA.avatarUrl}
+        alt={DATA.name}
+        width={128}
+        height={128}
+        sizes="(min-width: 640px) 128px, 96px"
+        preload
+        className="order-1 size-24 shrink-0 rounded-full border object-cover sm:order-2 sm:size-32"
+      />
     </section>
   );
 }

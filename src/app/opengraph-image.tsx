@@ -1,8 +1,6 @@
 import { DATA } from "@/data/me";
-import Image from "next/image";
+import { readFile } from "node:fs/promises";
 import { ImageResponse } from "next/og";
-
-export const runtime = "edge";
 
 export const alt = DATA.name;
 export const size = {
@@ -14,18 +12,8 @@ export const contentType = "image/png";
 const getFontData = async () => {
   try {
     const [cabinetGrotesk, clashDisplay] = await Promise.all([
-      fetch(
-        new URL(
-          "../../public/fonts/CabinetGrotesk-Medium.ttf",
-          import.meta.url,
-        ),
-      ).then((res) => res.arrayBuffer()),
-      fetch(
-        new URL(
-          "../../public/fonts/ClashDisplay-Semibold.ttf",
-          import.meta.url,
-        ),
-      ).then((res) => res.arrayBuffer()),
+      readFile("public/fonts/CabinetGrotesk-Medium.ttf"),
+      readFile("public/fonts/ClashDisplay-Semibold.ttf"),
     ]);
     return { cabinetGrotesk, clashDisplay };
   } catch (error) {
@@ -69,7 +57,6 @@ const styles = {
     left: "40px",
     display: "flex",
     alignItems: "center",
-    zIndex: "2",
   },
   mainContainer: {
     display: "flex",
@@ -79,7 +66,6 @@ const styles = {
     height: "100%",
     width: "100%",
     position: "relative",
-    zIndex: "1",
   },
   image: {
     width: "140px",
@@ -113,10 +99,11 @@ const styles = {
 
 export default async function ImageComponent() {
   try {
-    const fontData = await getFontData();
-    const imageUrl = DATA.avatarUrl
-      ? new URL(DATA.avatarUrl, DATA.url).toString()
-      : undefined;
+    const [fontData, avatar] = await Promise.all([
+      getFontData(),
+      readFile("public/me.jpg"),
+    ]);
+    const imageUrl = `data:image/jpeg;base64,${avatar.toString("base64")}`;
 
     return new ImageResponse(
       <div style={styles.outerWrapper}>
@@ -124,7 +111,8 @@ export default async function ImageComponent() {
           <div style={styles.wrapper}>
             {imageUrl && (
               <div style={styles.imageSection}>
-                <Image src={imageUrl} alt={DATA.name} style={styles.image} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders raw image elements. */}
+                <img src={imageUrl} alt={DATA.name} style={styles.image} />
               </div>
             )}
             <div style={styles.mainContainer}>
@@ -165,7 +153,7 @@ export default async function ImageComponent() {
   } catch (error) {
     console.error("Error generating OpenGraph image:", error);
     return new Response(
-      `Failed to generate image: ${error instanceof Error ? error.message : "Unknown error"}`,
+      "Failed to generate image",
       {
         status: 500,
       },

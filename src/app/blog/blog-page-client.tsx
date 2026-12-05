@@ -5,13 +5,13 @@ import { useLanguage } from "@/context/language-context";
 import {
   getActivePost,
   sortLocalizedPostGroups,
-  type LocalizedPostGroup,
+  type getPostPreviews,
+  BLOG_PAGE_SIZE,
 } from "@/lib/blog";
 import { normalizePage, paginate } from "@/lib/pagination";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-const PAGE_SIZE = 10;
 const BLUR_FADE_DELAY = 0.04;
 
 const BLOG_TEXT = {
@@ -38,7 +38,7 @@ const BLOG_TEXT = {
 } as const;
 
 type BlogPageClientProps = {
-  groups: LocalizedPostGroup[];
+  groups: ReturnType<typeof getPostPreviews>;
   pageParam?: string;
 };
 
@@ -46,11 +46,11 @@ export function BlogPageClient({ groups, pageParam }: BlogPageClientProps) {
   const { language } = useLanguage();
   const text = BLOG_TEXT[language];
   const sortedGroups = sortLocalizedPostGroups(groups, language);
-  const totalPages = Math.max(Math.ceil(sortedGroups.length / PAGE_SIZE), 1);
+  const totalPages = Math.max(Math.ceil(sortedGroups.length / BLOG_PAGE_SIZE), 1);
   const currentPage = normalizePage(pageParam, totalPages);
   const { items: paginatedGroups, pagination } = paginate(sortedGroups, {
     page: currentPage,
-    pageSize: PAGE_SIZE,
+    pageSize: BLOG_PAGE_SIZE,
   });
 
   return (
@@ -71,7 +71,6 @@ export function BlogPageClient({ groups, pageParam }: BlogPageClientProps) {
             <div className="flex flex-col gap-5">
               {paginatedGroups.map((group, id) => {
                 const post = getActivePost(group, language);
-                const indexNumber = (pagination.page - 1) * PAGE_SIZE + id + 1;
 
                 return (
                   <BlurFade
@@ -79,14 +78,11 @@ export function BlogPageClient({ groups, pageParam }: BlogPageClientProps) {
                     key={group.slug}
                   >
                     <Link
-                      className="flex items-start gap-x-2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="group flex rounded-lg border border-border px-4 py-3 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       href={`/blog/${group.slug}`}
                     >
-                      <span className="text-xs font-mono tabular-nums font-medium mt-1.2">
-                        {String(indexNumber).padStart(2, "0")}.
-                      </span>
-                      <div className="flex flex-col gap-y-2 flex-1">
-                        <p className="tracking-tight text-lg font-medium">
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <p className="text-pretty text-base font-medium tracking-tight">
                           <span className="group-hover:text-foreground transition-colors">
                             {post.title}
                             <ChevronRight
@@ -95,9 +91,9 @@ export function BlogPageClient({ groups, pageParam }: BlogPageClientProps) {
                             />
                           </span>
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <time className="text-xs text-muted-foreground" dateTime={post.publishedAt}>
                           {post.publishedAt}
-                        </p>
+                        </time>
                       </div>
                     </Link>
                   </BlurFade>
@@ -115,7 +111,7 @@ export function BlogPageClient({ groups, pageParam }: BlogPageClientProps) {
                 <div className="flex gap-2 sm:justify-end">
                   {pagination.hasPreviousPage ? (
                     <Link
-                      href={`/blog?page=${pagination.page - 1}`}
+                      href={pagination.page === 2 ? "/blog" : `/blog?page=${pagination.page - 1}`}
                       className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       {text.previous}

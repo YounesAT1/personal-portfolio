@@ -234,3 +234,13 @@
   }
 
 }
+.portfolio-grid {
+  background-image: radial-gradient(circle, var(--foreground) 1px, transparent 1px);
+  background-size: 6px 6px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+  opacity: 0.12;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-dot { animation: none !important; }
+}

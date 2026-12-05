@@ -10,32 +10,36 @@ import {
 } from "@/components/ui/tooltip";
 import LanguageSwitcher from "./language-switcher";
 import { useLanguage } from "@/context/language-context";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Download } from "lucide-react";
 
 export default function Navbar() {
   const { data: DATA, language } = useLanguage();
+  const pathname = usePathname();
   const downloadLink =
     language === "en"
       ? "/files/AIT-TALB_YOUNES_EN.pdf"
       : "/files/AIT-TALB_YOUNES_FR.pdf";
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30">
-      <Dock className="z-50 pointer-events-auto relative h-14 p-2 w-fit mx-auto flex gap-2 border bg-card/90 backdrop-blur-3xl shadow-[0_0_10px_3px] shadow-primary/5">
+    <nav aria-label={language === "en" ? "Main navigation" : "Navigation principale"} className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30">
+      <Dock className="z-50 pointer-events-auto relative h-15 p-2 w-fit mx-auto flex gap-1 sm:gap-2 border bg-card/90 backdrop-blur-3xl shadow-[0_0_10px_3px] shadow-primary/5">
         {DATA.navbar.map((item) => {
-          const isExternal = item.href.startsWith("http");
+          const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
             <Tooltip key={item.href}>
               <TooltipTrigger asChild>
-                <a
+                <Link
                   href={item.href}
-                  target={isExternal ? "_blank" : undefined}
-                  rel={isExternal ? "noopener noreferrer" : undefined}
+                  aria-label={item.label}
+                  aria-current={active ? "page" : undefined}
+                  className="group rounded-full"
                 >
-                  <DockIcon className="rounded-3xl cursor-pointer size-full bg-background p-0 text-muted-foreground hover:text-foreground hover:bg-muted backdrop-blur-3xl border border-border transition-colors">
+                  <DockIcon className="rounded-3xl cursor-pointer size-full bg-background p-0 text-muted-foreground hover:text-foreground hover:bg-muted backdrop-blur-3xl border border-border transition-colors group-aria-[current=page]:bg-muted group-aria-[current=page]:text-foreground">
                     <item.icon className="size-full rounded-sm overflow-hidden object-contain" />
                   </DockIcon>
-                </a>
+                </Link>
               </TooltipTrigger>
               <TooltipContent
                 side="top"
@@ -58,6 +62,8 @@ export default function Navbar() {
               <Tooltip key={`social-${name}-${index}`}>
                 <TooltipTrigger asChild>
                   <a
+                    aria-label={name}
+                    className="rounded-full"
                     href={social.url}
                     target={isExternal ? "_blank" : undefined}
                     rel={isExternal ? "noopener noreferrer" : undefined}
@@ -84,11 +90,7 @@ export default function Navbar() {
         />
         <Tooltip>
           <TooltipTrigger asChild>
-            <div>
-              <DockIcon className="rounded-3xl cursor-pointer size-full bg-background p-0 text-muted-foreground hover:text-foreground hover:bg-muted backdrop-blur-3xl border border-border transition-colors">
-                <ModeToggle className="size-full cursor-pointer" />
-              </DockIcon>
-            </div>
+            <ModeToggle className="size-11 border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground" />
           </TooltipTrigger>
           <TooltipContent
             side="top"
@@ -107,6 +109,8 @@ export default function Navbar() {
         <Tooltip>
           <TooltipTrigger asChild>
             <a
+              className="rounded-full"
+              aria-label={language === "en" ? "Download my resume" : "Télécharger mon CV"}
               href={downloadLink}
               download={`AIT-TALB_YOUNES_${language === "en" ? "EN" : "FR"}.pdf`}
               target="_blank"
@@ -129,6 +133,6 @@ export default function Navbar() {
           </TooltipContent>
         </Tooltip>
       </Dock>
-    </div>
+    </nav>
   );
 }

@@ -2,13 +2,12 @@
 
 import { ImageGallery } from "@/components/ui/image-gallery";
 import { useLanguage } from "@/context/language-context";
-import { mdxComponents } from "@/mdx-components";
-import { MDXContent } from "@content-collections/mdx/react";
+import type { ReactNode } from "react";
 import {
   getActivePost,
   sortLocalizedPostGroups,
   type BlogLanguage,
-  type LocalizedPostGroup,
+  type getPostPreviews,
 } from "@/lib/blog";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -27,8 +26,12 @@ const BLOG_POST_TEXT = {
 } as const;
 
 type BlogPostClientProps = {
-  currentGroup: LocalizedPostGroup;
-  groups: LocalizedPostGroup[];
+  slug: string;
+  groups: ReturnType<typeof getPostPreviews>;
+  englishContent: ReactNode;
+  frenchContent?: ReactNode;
+  englishGallery?: string[];
+  frenchGallery?: string[];
 };
 
 function formatLocalizedDate(date: string | Date, language: BlogLanguage) {
@@ -42,13 +45,14 @@ function formatLocalizedDate(date: string | Date, language: BlogLanguage) {
   });
 }
 
-export function BlogPostClient({ currentGroup, groups }: BlogPostClientProps) {
+export function BlogPostClient({
+  slug, groups, englishContent, frenchContent, englishGallery, frenchGallery,
+}: BlogPostClientProps) {
   const { language } = useLanguage();
   const text = BLOG_POST_TEXT[language];
-  const post = getActivePost(currentGroup, language);
   const sortedGroups = sortLocalizedPostGroups(groups, language);
   const currentIndex = sortedGroups.findIndex(
-    (group) => group.slug === currentGroup.slug,
+    (group) => group.slug === slug,
   );
   const previousGroup =
     currentIndex > 0 ? sortedGroups[currentIndex - 1] : null;
@@ -56,6 +60,11 @@ export function BlogPostClient({ currentGroup, groups }: BlogPostClientProps) {
     currentIndex >= 0 && currentIndex < sortedGroups.length - 1
       ? sortedGroups[currentIndex + 1]
       : null;
+
+  const currentGroup = sortedGroups[currentIndex];
+  const post = getActivePost(currentGroup, language);
+  const showFrench = language === "fr" && Boolean(currentGroup.fr);
+  const gallery = showFrench ? frenchGallery : englishGallery;
 
   return (
     <section id="blog" className="max-w-2xl mx-auto">
@@ -70,7 +79,7 @@ export function BlogPostClient({ currentGroup, groups }: BlogPostClientProps) {
         </Link>
       </div>
       <div className="flex flex-col gap-4">
-        <h1 className="title font-semibold text-3xl md:text-4xl tracking-tighter leading-tight">
+        <h1 lang={showFrench ? "fr" : "en"} className="title font-semibold text-3xl md:text-4xl tracking-tighter leading-tight">
           {post.title}
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -89,14 +98,14 @@ export function BlogPostClient({ currentGroup, groups }: BlogPostClientProps) {
         />
       </div>
 
-      {post.gallery && post.gallery.length > 0 && (
+      {gallery && gallery.length > 0 && (
         <div className="mb-8">
-          <ImageGallery images={post.gallery} />
+          <ImageGallery images={gallery} />
         </div>
       )}
 
-      <article className="prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
-        <MDXContent code={post.mdx} components={mdxComponents} />
+      <article lang={showFrench ? "fr" : "en"} className="prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
+        {showFrench ? frenchContent : englishContent}
       </article>
 
       <nav className="mt-12 pt-8 max-w-2xl">

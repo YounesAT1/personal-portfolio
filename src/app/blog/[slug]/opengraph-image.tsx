@@ -1,10 +1,8 @@
 import { ImageResponse } from "next/og";
 import { allPosts } from "content-collections";
-import { resolveImageUrl } from "@/lib/utils";
+import { getLocalizedPostGroup } from "@/lib/blog";
+import { readFile } from "node:fs/promises";
 import { DATA } from "@/data/me";
-import Image from "next/image";
-
-export const runtime = "edge";
 
 export const size = {
   width: 1200,
@@ -16,32 +14,14 @@ export const contentType = "image/png";
 export default async function ImageComponent({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const post = allPosts.find(
-    (p) => p._meta.path.replace(/\.mdx$/, "") === params.slug,
-  );
+  const { slug } = await params;
+  const post = getLocalizedPostGroup(slug, allPosts)?.en;
+  if (!post) return new Response(null, { status: 404 });
 
-  const avatarUrl = resolveImageUrl(DATA.url, DATA.avatarUrl);
-
-  if (!post) {
-    return new ImageResponse(
-      <div
-        style={{
-          height: "100%",
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: 60,
-          background: "white",
-        }}
-      >
-        Post Not Found
-      </div>,
-      size,
-    );
-  }
+  const avatar = await readFile("public/me.jpg");
+  const avatarUrl = `data:image/jpeg;base64,${avatar.toString("base64")}`;
 
   const publishedDate = post.publishedAt
     ? new Date(post.publishedAt).toLocaleDateString("en-US", {
@@ -68,7 +48,8 @@ export default async function ImageComponent({
       {/* Top */}
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
         {avatarUrl && (
-          <Image
+          // eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders raw image elements.
+          <img
             alt={DATA.name}
             src={avatarUrl}
             width={80}

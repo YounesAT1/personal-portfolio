@@ -21,5 +21,5 @@ export function resolveImageUrl(
   image: string | undefined,
 ): string | undefined {
   if (!image) return undefined;
-  return image.startsWith("http") ? image : `${baseUrl}${image}`;
+  return new URL(image, baseUrl).href;
 }

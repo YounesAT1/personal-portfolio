@@ -1,7 +1,7 @@
 export const DATA = {
-  name: "YOUNES AIT-TALB",
+  name: "Younes Ait-Talb",
   description:
-    "Full Stack Developer with 2 years of professional experience in designing and engineering modern enterprise web applications. Specialized in Next.js, TypeScript and scalable frontend architecture, with solid experience in Java API development and backend integration. Comfortable working with strong autonomy on complex products — from architecture decisions and technical planning to implementation and performance optimization.",
-  url: "https://www.linkedin.com/in/at-1-younes/",
+    "Younes Ait-Talb is a full-stack developer in Casablanca working with Next.js, React, TypeScript, and Java. Explore his projects, experience, and engineering articles.",
+  url: "https://younes-personal-portfolio.vercel.app",
   avatarUrl: "/me.jpg",
 };

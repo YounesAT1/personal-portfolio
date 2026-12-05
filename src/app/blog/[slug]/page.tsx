@@ -6,9 +6,13 @@ import { DATA } from "@/data/me";
 import {
   getLocalizedPostGroup,
   getLocalizedPostGroups,
+  getPostPreviews,
   getPostLanguage,
+  getPostModifiedDate,
   getPostSlug,
 } from "@/lib/blog";
+import { MDXContent } from "@content-collections/mdx/react";
+import { mdxComponents } from "@/mdx-components";
 import { BlogPostClient } from "./blog-post-client";
 
 export async function generateStaticParams() {
@@ -27,9 +31,7 @@ export async function generateMetadata({
   }>;
 }): Promise<Metadata | undefined> {
   const { slug } = await params;
-  const post = allPosts.find(
-    (p) => p._meta.path.replace(/\.mdx$/, "") === slug,
-  );
+  const post = getLocalizedPostGroup(slug, allPosts)?.en;
 
   if (!post) {
     return undefined;
@@ -44,6 +46,7 @@ export async function generateMetadata({
   const resolvedImage = resolveImageUrl(DATA.url, image);
 
   return {
+    alternates: { canonical: `/blog/${slug}` },
     title,
     description,
     openGraph: {
@@ -51,6 +54,9 @@ export async function generateMetadata({
       description,
       type: "article",
       publishedTime,
+      modifiedTime: getPostModifiedDate(post),
+      siteName: DATA.name,
+      locale: "en_US",
       url: `${DATA.url}/blog/${slug}`,
       ...(resolvedImage && {
         images: [{ url: resolvedImage }],
@@ -89,14 +95,16 @@ export default async function Blog({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
+    inLanguage: "en",
     datePublished: post.publishedAt,
-    dateModified: post.publishedAt,
+    dateModified: getPostModifiedDate(post),
     description: post.summary,
     image: resolvedImage ?? `${DATA.url}/blog/${slug}/opengraph-image`,
     url: `${DATA.url}/blog/${slug}`,
     author: {
       "@type": "Person",
       name: DATA.name,
+      url: DATA.url,
     },
   }).replace(/</g, "\\u003c");
 
@@ -109,7 +117,14 @@ export default async function Blog({
           __html: jsonLdContent,
         }}
       />
-      <BlogPostClient currentGroup={currentGroup} groups={groups} />
+      <BlogPostClient
+        slug={slug}
+        groups={getPostPreviews(groups)}
+        englishContent={<MDXContent code={post.mdx} components={mdxComponents} />}
+        frenchContent={currentGroup.fr && <MDXContent code={currentGroup.fr.mdx} components={mdxComponents} />}
+        englishGallery={post.gallery}
+        frenchGallery={currentGroup.fr?.gallery}
+      />
     </>
   );
 }

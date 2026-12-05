@@ -16,14 +16,16 @@ function ProjectImage({ src, alt }: { src: string; alt: string }) {
   }
 
   return (
-    <Image
-      src={src}
-      alt={alt}
-      className="w-full h-48 "
-      onError={() => setImageError(true)}
-      width={600}
-      height={300}
-    />
+    <div className="relative h-48 w-full bg-muted">
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(min-width: 768px) 384px, (min-width: 640px) 50vw, 100vw"
+        className="object-contain"
+        onError={() => setImageError(true)}
+      />
+    </div>
   );
 }
 

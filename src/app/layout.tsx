@@ -5,11 +5,9 @@ import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { FlickeringGrid } from "@/components/magicui/flickering-grid";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { LanguageProvider } from "@/context/language-context";
 import { DATA } from "@/data/me";
-import ConsoleBranding from "./console-branding";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -26,7 +24,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(DATA.url),
   title: {
-    default: DATA.name,
+    default: `${DATA.name} | Full-Stack Developer`,
     template: `%s | ${DATA.name}`,
   },
   description: DATA.description,
@@ -35,7 +33,7 @@ export const metadata: Metadata = {
     description: DATA.description,
     url: DATA.url,
     siteName: `${DATA.name}`,
-    locale: "ar_MA",
+    locale: "en_US",
     type: "website",
   },
   robots: {
@@ -52,10 +50,6 @@ export const metadata: Metadata = {
   twitter: {
     title: `${DATA.name}`,
     card: "summary_large_image",
-  },
-  verification: {
-    google: "",
-    yandex: "",
   },
 };
 
@@ -76,27 +70,15 @@ export default function RootLayout({
         <LanguageProvider>
           <ThemeProvider attribute="class" defaultTheme="light">
             <TooltipProvider delayDuration={0}>
-              <div className="absolute inset-0 top-0 left-0 right-0 h-25 overflow-hidden z-0">
-                <FlickeringGrid
-                  className="h-full w-full"
-                  squareSize={2}
-                  gridGap={2}
-                  style={{
-                    maskImage: "linear-gradient(to bottom, black, transparent)",
-                    WebkitMaskImage:
-                      "linear-gradient(to bottom, black, transparent)",
-                  }}
-                />
-              </div>
-              <div className="relative z-10  mx-auto py-12 pb-24 sm:py-24 px-6">
+              <div aria-hidden="true" className="portfolio-grid pointer-events-none absolute inset-x-0 top-0 h-28" />
+              <main id="main-content" tabIndex={-1} className="relative mx-auto px-5 pt-12 pb-28 sm:px-6 sm:pt-24">
                 {children}
-              </div>
+              </main>
               <Navbar />
             </TooltipProvider>
           </ThemeProvider>
           <GoogleAnalytics gaId="G-RXWNY0BFHQ" />
         </LanguageProvider>
-        <ConsoleBranding />
       </body>
     </html>
   );

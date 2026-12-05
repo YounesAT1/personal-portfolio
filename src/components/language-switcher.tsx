@@ -9,11 +9,9 @@ import {
 import { DockIcon } from "./magicui/dock";
 import ReactCountryFlag from "react-country-flag";
 import { useLanguage } from "@/context/language-context";
-import { usePathname } from "next/navigation";
 
 export default function LanguageSwitcher() {
   const { language, setLanguage } = useLanguage();
-  const pathname = usePathname();
 
   const countryCode = language === "en" ? "US" : "FR";
 
@@ -23,8 +21,7 @@ export default function LanguageSwitcher() {
 
   return (
     <Tooltip>
-      <TooltipTrigger>
-        <div onClick={toggleLanguage}>
+      <TooltipTrigger type="button" aria-label={language === "en" ? "Lire en français" : "Read in English"} onClick={toggleLanguage}>
           <DockIcon className="rounded-3xl size-full bg-background p-0 text-muted-foreground backdrop-blur-3xl border border-border transition-colors hover:text-foreground hover:bg-muted cursor-pointer">
             <ReactCountryFlag
               countryCode={countryCode}
@@ -34,11 +31,10 @@ export default function LanguageSwitcher() {
               
             />
           </DockIcon>
-        </div>
       </TooltipTrigger>
 
       <TooltipContent side="top" sideOffset={8}>
-        <p>{language === "en" ? "English" : "Français"}</p>
+        <p>{language === "en" ? "Français" : "English"}</p>
         <TooltipArrow />
       </TooltipContent>
     </Tooltip>

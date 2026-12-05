@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useInView, Variants } from "motion/react";
+import { cn } from "@/lib/utils";
 import { useRef } from "react";
 
 interface BlurFadeProps {
@@ -14,7 +15,7 @@ interface BlurFadeProps {
   delay?: number;
   yOffset?: number;
   inView?: boolean;
-  inViewMargin?: string;
+  inViewMargin?: NonNullable<Parameters<typeof useInView>[1]>["margin"];
   blur?: string;
 }
 const BlurFade = ({
@@ -31,7 +32,7 @@ const BlurFade = ({
   const ref = useRef(null);
   const inViewResult = useInView(ref, {
     once: true,
-    ...(inViewMargin ? { margin: inViewMargin as any } : {})
+    ...(inViewMargin ? { margin: inViewMargin } : {})
   });
   const isInView = !inView || inViewResult;
   const defaultVariants: Variants = {
@@ -43,7 +44,7 @@ const BlurFade = ({
     <AnimatePresence>
       <motion.div
         ref={ref}
-        initial="hidden"
+        initial={inView ? "hidden" : false}
         animate={isInView ? "visible" : "hidden"}
         exit="hidden"
         variants={combinedVariants}
@@ -52,7 +53,7 @@ const BlurFade = ({
           duration,
           ease: "easeOut",
         }}
-        className={className}
+        className={cn("motion-reduce:opacity-100! motion-reduce:transform-none! motion-reduce:filter-none!", className)}
       >
         {children}
       </motion.div>

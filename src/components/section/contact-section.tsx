@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { DotPattern } from "../ui/dot-pattern";
 import { useLanguage } from "@/context/language-context";
 
 export default function ContactSection() {
@@ -76,20 +75,12 @@ export default function ContactSection() {
         }
       `}</style>
 
-      <div className="relative max-w-3xl mx-auto mt-3">
-        <div className="absolute inset-x-0 top-0 h-1/2 rounded-2xl overflow-hidden pointer-events-none">
-          <DotPattern
-            className="h-full w-full"
-            style={{
-              maskImage: "linear-gradient(to bottom, black, transparent)",
-              WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
-            }}
-          />
-        </div>
+      <div id="contact" className="relative mx-auto mt-3 max-w-3xl scroll-mt-8">
+        <div aria-hidden="true" className="portfolio-grid pointer-events-none absolute inset-x-0 top-0 h-1/2 overflow-hidden rounded-2xl" />
 
         <div className="relative z-10 border rounded-2xl overflow-hidden">
           <div className="grid grid-cols-1 ">
-            <div className="p-10 md:p-14 flex flex-col justify-center gap-9">
+            <div className="p-5 sm:p-10 md:p-14 flex flex-col justify-center gap-9">
               <div className="flex items-center gap-2.5">
                 <span className="cs-dot inline-block w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                 <span className="text-[11px] tracking-[0.14em] uppercase text-muted-foreground">
@@ -104,7 +95,7 @@ export default function ContactSection() {
                   href={`mailto:${DATA.contact.email}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="cs-email-link text-xl md:text-2xl font-medium tracking-tight text-foreground gap-2"
+                  className="wrap-anywhere cs-email-link text-xl md:text-2xl font-medium tracking-tight text-foreground gap-2"
                 >
                   {DATA.contact.email}
                   <span className="cs-arrow text-muted-foreground text-lg ml-2">
