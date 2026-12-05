@@ -19,14 +19,22 @@ export default function Navbar() {
   const pathname = usePathname();
   const downloadLink =
     language === "en"
-      ? "/files/AIT-TALB_YOUNES_EN.pdf"
-      : "/files/AIT-TALB_YOUNES_FR.pdf";
+      ? "/files/AIT-TALB_YOUNES_FULL_STACK_DEVELOPER_CV_EN.pdf"
+      : "/files/AIT-TALB_YOUNES_DEVELOPPEUR_FULL_STACK_CV_FR.pdf";
 
   return (
-    <nav aria-label={language === "en" ? "Main navigation" : "Navigation principale"} className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30">
+    <nav
+      aria-label={
+        language === "en" ? "Main navigation" : "Navigation principale"
+      }
+      className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30"
+    >
       <Dock className="z-50 pointer-events-auto relative h-15 p-2 w-fit mx-auto flex gap-1 sm:gap-2 border bg-card/90 backdrop-blur-3xl shadow-[0_0_10px_3px] shadow-primary/5">
         {DATA.navbar.map((item) => {
-          const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+          const active =
+            item.href === "/"
+              ? pathname === "/"
+              : pathname.startsWith(item.href);
           return (
             <Tooltip key={item.href}>
               <TooltipTrigger asChild>
@@ -110,9 +118,15 @@ export default function Navbar() {
           <TooltipTrigger asChild>
             <a
               className="rounded-full"
-              aria-label={language === "en" ? "Download my resume" : "Télécharger mon CV"}
+              aria-label={
+                language === "en" ? "Download my resume" : "Télécharger mon CV"
+              }
               href={downloadLink}
-              download={`AIT-TALB_YOUNES_${language === "en" ? "EN" : "FR"}.pdf`}
+              download={
+                language === "en"
+                  ? "AIT-TALB_YOUNES_FULL_STACK_DEVELOPER_CV_EN.pdf"
+                  : "AIT-TALB_YOUNES_DEVELOPPEUR_FULL_STACK_CV_FR.pdf"
+              }
               target="_blank"
               rel="noopener noreferrer"
             >
